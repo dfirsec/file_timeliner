@@ -1,6 +1,6 @@
 [project]
 name = "file-timeliner"
-version = "0.1.0"
+version = "0.2.0"
 description = "File timeline analyzer."
 readme = "README.md"
 license = { text = "MIT" }
