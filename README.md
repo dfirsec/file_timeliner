@@ -7,33 +7,29 @@ This script generates a timeline of files in a specified folder, optionally sort
 The script uses standard Python 3 libraries.
 
 1. Clone the repository:
+
 ```text
 git clone https://github.com/dfirsec/file_timeliner.git
 ```
 
-2. Change to the project directory:
+1. Change to the project directory:
+
 ```text
 cd file_timeliner
 ```
 
-3. Install required packages using poetry:
+1. Install required packages using [uv](https://docs.astral.sh/uv/):
 
 ```text
-poetry install
+uv sync
 ```
 
 ## Usage
 
-1. Create the virtual environment
+Run using `uv`:
 
 ```text
-poetry shell
-```
-
-2. Run using the following commands:
-
-```text
-python file_timeliner.py [PATH] [OPTIONS]
+uv run file_timeliner.py [PATH] [OPTIONS]
 ```
 
 ### Arguments
@@ -76,18 +72,13 @@ options:
 
 ### Example
 
-`python file_timeliner.py "<PATH>" -s mtime -H -d 2 -e .pdf -g`
+`uv run file_timeliner.py "<PATH>" -s mtime -H -d 2 -e .pdf -g`
 
 This will generate a timeline of files in the specified folder, sorted by modification time, with human-readable times, limited to a depth of 2 subdirectories, only including files with the .pdf extension, and plotting a graph of file sizes over time.
 
 ![Alt text](images/screenshot1.png "Graph of file sizes over time")
 
 ![Alt text](images/screenshot2.png "Zoom in to a selected file object")
-
-
-## Contributing
-
-Contributions are welcome! If you find any issues or have suggestions for improvement, please create an issue or submit a pull request.
 
 ### License
 

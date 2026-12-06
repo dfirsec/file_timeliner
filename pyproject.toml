@@ -1,18 +1,15 @@
-[tool.poetry]
+[project]
 name = "file-timeliner"
 version = "0.1.0"
 description = "File timeline analyzer."
-authors = ["Mitch Haddadi <12067255+dfirsec@users.noreply.github.com>"]
-license = "MIT"
 readme = "README.md"
-
-[tool.poetry.dependencies]
-python = ">=3.9,<3.13"
-pandas = "^2.1.2"
-plotly = "^5.18.0"
-rich = "^13.7.1"
-
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+license = { text = "MIT" }
+authors = [
+    { name = "Mitch Haddadi", email = "12067255+dfirsec@users.noreply.github.com" },
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "rich>=15.0.0",
+]

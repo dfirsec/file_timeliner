@@ -28,14 +28,11 @@ def get_stat(filepath: Path, human_readable: bool) -> list:
 
     Returns:
         list: The file metadata including filepath, size, created, modified, and access times.
-
-    Raises:
-        Exception: If there is an error getting the stat information from the filepath.
     """
     try:
         stat = filepath.lstat()
     except Exception:
-        logging.exception(f"Error getting stat information from {filepath}")
+        logging.getLogger(__name__).exception(f"Error getting stat information from {filepath}")
         return []
 
     if human_readable:
@@ -64,9 +61,6 @@ def create_graph(file_metadata: list, sort_header: str, headers: list, human_rea
         sort_header (str): The column header to sort the data by.
         headers (list): The list of column headers.
         human_readable (bool): Flag indicating whether to display times in human-readable format.
-
-    Returns:
-        None
     """
     dataframe = convert_path_to_string(file_metadata, headers)
     columns = ["Created Time", "Modified Time", "Access Time"]
@@ -168,13 +162,20 @@ def sort_key(file_info: list[str | float], sort_index: int) -> str:
         str: The sort key.
     """
     value = file_info[sort_index]
-    if isinstance(value, float):
+    if isinstance(value, (int, float)):
         return datetime.fromtimestamp(value, UTC).strftime("%Y-%m-%d %H:%M:%S")
     return value
 
 
 def confirm_overwrite(filepath: Path) -> bool:
-    """Prompt user for confirmation to overwrite a file."""
+    """Prompt user for confirmation to overwrite a file.
+
+    Args:
+        filepath (Path): The path to the file to potentially overwrite.
+
+    Returns:
+        bool: True if the user confirms overwriting or the file does not exist, False otherwise.
+    """
     try:
         if filepath.exists():
             return Confirm.ask("Timeline file already exists. OK to overwrite?", default=False)
@@ -188,7 +189,7 @@ def search_files(
     base_path: Path,
     max_depth: int | None,
     filter_extension: str | None = None,
-) -> Generator[Path, None, None]:
+) -> Generator[Path]:
     """Recursively searches for files in the given directory up to a maximum depth.
 
     Args:
@@ -206,10 +207,12 @@ def search_files(
         if entry.is_file() and (filter_extension is None or entry.suffix == filter_extension):
             yield entry
         elif entry.is_dir():
-            yield from search_files(entry, None if max_depth in [None, -1] else max_depth - 1, filter_extension)
+            yield from search_files(
+                entry, None if max_depth is None or max_depth == -1 else max_depth - 1, filter_extension
+            )
 
 
-def write_to_csv(output_path: Path, headers: dict, file_metadata: list) -> None:
+def write_to_csv(output_path: Path, headers: list[str], file_metadata: list) -> None:
     """Write file metadata to a CSV file.
 
     Args:
@@ -276,9 +279,6 @@ def main(args: argparse.Namespace) -> None:
 
     Args:
         args (argparse.Namespace): The command-line arguments parsed by argparse.
-
-    Returns:
-        None
     """
     root = Path(__file__).parent.resolve()
     base_path = Path(args.PATH)
