@@ -1,24 +1,22 @@
 # File Timeliner
 
-This script generates a timeline of files in a specified folder, optionally sorting and filtering the files based on user-provided criteria. The output is stored in a CSV file with the following columns: Path, Size, Access Time, Modification Time, and Change Time.
+A DFIR file timeline analyzer that collects MACB (Modified, Accessed, Changed, Born/Created) file metadata from a target directory, optionally filters by extension or time window, computes SHA-256 hashes, exports to CSV or JSONL, and generates an interactive Plotly timeline graph.
 
 ## Installation
 
-The script uses standard Python 3 libraries.
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository:
-
 ```text
 git clone https://github.com/dfirsec/file_timeliner.git
 ```
 
-1. Change to the project directory:
-
+2. Change to the project directory:
 ```text
 cd file_timeliner
 ```
 
-1. Install required packages using [uv](https://docs.astral.sh/uv/):
+3. Install required packages using `uv`:
 
 ```text
 uv sync
@@ -38,47 +36,52 @@ uv run file_timeliner.py [PATH] [OPTIONS]
 
 ### Options
 
-`--output (-o)`: The output file path. If not specified, the output will be stored in a file named filetimeline.csv in the same folder as the script.
+- `-o`, `--output`: Output file path. Defaults to `file_timeline.<format>` in the current directory.
+- `--format {csv,jsonl}`: Output format (default: `csv`).
+- `--delimiter`: CSV field delimiter (default: `,`).
+- `-s`, `--sort {atime,mtime,ctime,btime}`: Sort by Access (`atime`), Modified (`mtime`), Changed (`ctime`), or Born/Created (`btime`) time.
+- `-H`, `--human-readable`: Format timestamps as ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SS.ffffffZ`) instead of Unix epoch seconds.
+- `-d`, `--max-depth`: Maximum subdirectory recursion depth (`0` = root only, `-1` = unlimited; default: `-1`).
+- `-e`, `--filter-extension`: Case-insensitive extension filter; repeatable or comma-separated (e.g., `-e .pdf,.docx`).
+- `--after`: Include only files with sort timestamp >= ISO-8601 UTC date/time (e.g., `2026-01-01`).
+- `--before`: Include only files with sort timestamp <= ISO-8601 UTC date/time (e.g., `2026-12-31T23:59:59Z`).
+- `--hash`: Compute SHA-256 hash for each matching file.
+- `-g`, `--graph`: Generate and open an interactive graph of file sizes over time.
+- `--graph-output`: Save the interactive Plotly graph to an HTML file without needing a browser.
+- `-y`, `--force`: Overwrite existing output file without prompting.
+- `-v`, `--verbose`: Enable verbose warning logs for skipped or unreadable files.
 
-`--graph, (-g)`: Generate a graph of file sizes over time
+## Examples
 
-`--human-readable (-H)`: Display times in human-readable format.
-
-`--sort (-s)`: Sort files by Access Time (atime), Modification Time (mtime), or Change Time (ctime).
-
-`--max-depth (-d)`: Maximum depth of recursion in subdirectories. By default, the script will search all subdirectories.
-
-`--filter-extension (-e)`: Filter files by the specified file extension (e.g., '.txt').
+### Generate a timeline and open an interactive graph
 
 ```text
-positional arguments:
-  PATH                  Path of the folder to create the timeline
-
-options:
-  -h, --help            show this help message and exit
-  --output OUTPUT, -o OUTPUT
-                        Output file path
-  --graph, -g           Generate a graph of file sizes over time
-  --human-readable, -H  Display times in human-readable format
-  --sort {atime,mtime,ctime}, -s {atime,mtime,ctime}
-                        Sort by Access Time (atime), Modified Time (mtime), or Change Time (ctime)
-  --max-depth MAX_DEPTH, -d MAX_DEPTH
-                        Maximum depth of recursion in subdirectories
-  --filter-extension FILTER_EXTENSION, -e FILTER_EXTENSION
-                        Filter files by the specified file extension (e.g., '.txt')
+uv run file_timeliner.py "<PATH>" -s mtime -H -d 2 -e .pdf -g
 ```
 
-## Create a timeline of files
+This generates a timeline of `.pdf` files up to 2 subdirectories deep, sorted by modification time with ISO-8601 UTC timestamps, and opens an interactive scatter plot of file sizes over time.
 
-### Example
+### Export a hashed JSONL timeline for a specific time window and save an HTML graph
 
-`uv run file_timeliner.py "<PATH>" -s mtime -H -d 2 -e .pdf -g`
+```text
+uv run file_timeliner.py "<PATH>" -s mtime -H --after 2026-01-01 --before 2026-12-31 -e .exe,.dll --hash --format jsonl --graph-output timeline.html -y
+```
 
-This will generate a timeline of files in the specified folder, sorted by modification time, with human-readable times, limited to a depth of 2 subdirectories, only including files with the .pdf extension, and plotting a graph of file sizes over time.
+![Graph of file sizes over time](images/screenshot1.png "Graph of file sizes over time")
 
-![Alt text](images/screenshot1.png "Graph of file sizes over time")
+![Zoom in to a selected file object](images/screenshot2.png "Zoom in to a selected file object")
 
-![Alt text](images/screenshot2.png "Zoom in to a selected file object")
+## Development
+
+Run the test suite with:
+
+```text
+uv run pytest
+```
+
+## Contributing
+
+Contributions are welcome! If you find any issues or have suggestions for improvement, please create an issue or submit a pull request.
 
 ### License
 
