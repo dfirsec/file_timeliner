@@ -7,16 +7,18 @@ A DFIR file timeline analyzer that collects MACB (Modified, Accessed, Changed, B
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository:
+
 ```text
 git clone https://github.com/dfirsec/file_timeliner.git
 ```
 
-2. Change to the project directory:
+1. Change to the project directory:
+
 ```text
 cd file_timeliner
 ```
 
-3. Install required packages using `uv`:
+1. Install required packages using `uv`:
 
 ```text
 uv sync
